@@ -10,11 +10,29 @@ A relação do usuário com uma Vaga específica: quando se candidatou, em que e
 
 ## Status da Candidatura (Application Status)
 
-A situação geral de uma Candidatura, num conjunto fixo e pequeno de valores comuns a todas (ex.: Salva, Candidatada, Em processo, Proposta, Contratada, Recusada, Sem resposta). Usado para visão geral e métricas.
+A situação geral de uma Candidatura, num conjunto fixo de valores comuns a todas. Usado para visão geral e métricas.
+
+- **Candidatada**: enviada, aguardando o primeiro retorno.
+- **Em processo**: a empresa respondeu e há Etapas em andamento.
+- **Proposta**: o usuário recebeu uma oferta.
+- **Contratada** *(final)*: o usuário aceitou a proposta.
+- **Reprovada** *(final)*: a empresa encerrou o processo.
+- **Desistência** *(final)*: o usuário encerrou o processo, inclusive recusando uma proposta.
+- **Sem resposta** *(final)*: a empresa nunca respondeu.
+
+Uma Vaga apenas salva não tem Candidatura — não existe Status "Salva". Uma Vaga sem Candidatura é uma **Vaga de interesse**.
 
 ## Etapa (Stage)
 
-Um passo concreto do processo seletivo de uma Candidatura específica, nomeado livremente pelo usuário (ex.: "Teste técnico", "Entrevista com gestor"), com data e resultado. Forma o histórico detalhado da Candidatura; não substitui o Status.
+Um passo concreto do processo seletivo de uma Candidatura específica, nomeado livremente pelo usuário (ex.: "Teste técnico", "Entrevista com gestor"), com data e resultado (**Pendente**, **Aprovado** ou **Reprovado**). Forma o histórico detalhado da Candidatura; não substitui o Status.
+
+## Lembrete (Reminder)
+
+Um aviso criado pelo próprio usuário: texto, data e, opcionalmente, a Candidatura a que se refere (ex.: "ligar para o RH na sexta"). Pode ser marcado como feito.
+
+## Alerta (Alert)
+
+Um aviso gerado pelo sistema a partir de regras sobre as Candidaturas (ex.: "10 dias sem retorno da empresa X", "entrevista amanhã"). Não é criado pelo usuário; ele pode apenas adiá-lo ou dispensá-lo. Candidaturas em Status final não geram Alertas.
 
 ## Competência (Skill)
 
