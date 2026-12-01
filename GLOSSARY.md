@@ -58,6 +58,14 @@ Uma Competência que o usuário afirma ter, com o Nível que ele mesmo se atribu
 
 O conjunto das Competências declaradas de um usuário. É o lado "o que eu sei" da comparação que produz as Lacunas.
 
+## Pré-requisito (Prerequisite)
+
+Uma Competência que deve ser aprendida antes de outra (ex.: C# antes de Entity Framework Core). Faz parte do catálogo. Pré-requisitos só ordenam a Trilha; não criam Lacunas.
+
+## Vaga relevante (Relevant Job Posting)
+
+Uma Vaga salva cuja Profissão é a do Objetivo de carreira ativo (ou que o usuário incluiu manualmente, e não excluiu). Só Vagas relevantes influenciam as Exigências do Objetivo.
+
 ## Exigência (Requirement)
 
 O que um alvo (Perfil de referência ou Vaga) pede sobre uma Competência: a Competência, o Nível exigido e a Importância — **Obrigatória** ou **Diferencial** (o "desejável" das vagas).
