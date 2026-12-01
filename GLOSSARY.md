@@ -88,6 +88,14 @@ Uma Vaga salva cuja Profissão é a do Objetivo de carreira ativo (ou que o usu�
 
 O que um alvo (Perfil de referência ou Vaga) pede sobre uma Competência: a Competência, o Nível exigido e a Importância — **Obrigatória** ou **Diferencial** (o "desejável" das vagas).
 
+## Análise da Vaga (Job Posting Analysis)
+
+A extração, a partir da descrição de uma Vaga, de suas Exigências, sua Profissão e seus Termos não reconhecidos. Uma Vaga está sempre em um destes estados de análise: **Sem descrição**, **Analisada** ou **Falhou**. Só Vagas analisadas contribuem para a Trilha.
+
+## Ajuste do usuário (User Adjustment)
+
+Uma correção feita pelo usuário sobre o resultado da Análise da Vaga (mudar Nível, Importância ou Profissão, remover ou acrescentar uma Exigência). Ajustes do usuário sempre prevalecem sobre a análise, inclusive quando a Vaga é reanalisada.
+
 ## Termo não reconhecido (Unrecognized Term)
 
 Algo que uma Vaga pede mas que não corresponde a nenhuma Competência do catálogo (ex.: "Kafka" antes de entrar no catálogo). Fica registrado junto à Vaga e é mostrado ao usuário, mas não gera Lacuna. Serve de insumo para a curadoria do catálogo.
