@@ -18,11 +18,45 @@ Um passo concreto do processo seletivo de uma Candidatura específica, nomeado l
 
 ## Competência (Skill)
 
-Um conhecimento ou habilidade de um vocabulário padronizado e curado (ex.: "C#", "SQL", "Testes automatizados", "Comunicação"). É a unidade comum para descrever tanto o que o usuário sabe quanto o que um alvo exige.
+Um conhecimento ou habilidade de um vocabulário padronizado e curado (ex.: "C#", "SQL", "Testes automatizados", "Comunicação"). É a unidade comum para descrever tanto o que o usuário sabe quanto o que um alvo exige. Tem a granularidade de uma linha de requisito de vaga ("ASP.NET Core", "SQL", "Docker"), não de um tópico de estudo ("Middleware") nem de uma área inteira ("Cloud"). Pode ter sinônimos (".NET Core", "EF") que apontam para ela.
+
+## Categoria (Skill Category)
+
+Agrupamento fixo e pequeno ao qual cada Competência pertence (ex.: Linguagens, Frameworks e bibliotecas, Bancos de dados, Cloud e infraestrutura, Ferramentas, Práticas, Comportamentais, Idiomas). Serve para organizar, não para hierarquia: uma Competência tem exatamente uma Categoria e Categorias não se aninham.
+
+## Nível (Proficiency Level)
+
+Quão bem alguém domina uma Competência, numa escala única usada tanto para o que o usuário tem quanto para o que um alvo exige:
+
+- **Básico**: estudou ou usou em projetos pessoais e tutoriais.
+- **Intermediário**: usou em projeto real e resolve problemas comuns com autonomia.
+- **Avançado**: toma decisões, resolve casos difíceis e consegue ensinar.
+
+Não possuir uma Competência é a ausência dela no perfil, não um nível.
+
+## Profissão (Profession)
+
+A área de atuação que alguém exerce ou almeja (ex.: "Desenvolvedor Backend .NET", "Desenvolvedor Frontend", "Analista de Dados", "QA").
+
+## Senioridade (Seniority)
+
+O estágio de carreira dentro de uma Profissão: Estágio, Júnior, Pleno, Sênior. Não confundir com Nível, que é sobre uma Competência.
+
+## Perfil de referência (Reference Profile)
+
+Combinação curada de Profissão × Senioridade que lista as Competências tipicamente exigidas e o Nível exigido de cada uma (ex.: "Backend .NET – Pleno" exige SQL Intermediário, Docker Básico…). Faz parte do catálogo e é o ponto de partida da Trilha.
 
 ## Objetivo de carreira (Career Goal)
 
-O alvo de médio prazo do usuário: profissão desejada + nível pretendido + tipo de vaga (ex.: "Desenvolvedor Backend .NET, Pleno, remoto"). Define o conjunto de Competências exigidas que orienta a Trilha.
+O alvo de médio prazo do usuário: Profissão + Senioridade + tipo de vaga (ex.: "Desenvolvedor Backend .NET, Pleno, remoto"). Corresponde a um Perfil de referência, cujas exigências são reforçadas ou complementadas pelas Vagas que o usuário salvou. O tipo de vaga (remoto, CLT, PJ…) organiza e filtra Vagas, mas não altera as Competências exigidas.
+
+## Exigência (Requirement)
+
+O que um alvo (Perfil de referência ou Vaga) pede sobre uma Competência: a Competência, o Nível exigido e a Importância — **Obrigatória** ou **Diferencial** (o "desejável" das vagas).
+
+## Termo não reconhecido (Unrecognized Term)
+
+Algo que uma Vaga pede mas que não corresponde a nenhuma Competência do catálogo (ex.: "Kafka" antes de entrar no catálogo). Fica registrado junto à Vaga e é mostrado ao usuário, mas não gera Lacuna. Serve de insumo para a curadoria do catálogo.
 
 ## Lacuna (Gap)
 
