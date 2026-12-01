@@ -100,6 +100,10 @@ Uma Competência exigida por um alvo (um Objetivo de carreira ou uma Vaga espec�
 
 A sequência ordenada de Competências a desenvolver para fechar as Lacunas de um Objetivo de carreira.
 
+## Sandbox de demonstração (Demo Sandbox)
+
+Um usuário temporário criado quando um visitante clica em "Entrar como demo", já preenchido com dados de exemplo. Cada visitante tem o seu, isolado dos demais, e ele expira após um período fixo.
+
 ## Canal (Channel)
 
 Onde a Vaga foi encontrada ou por onde a Candidatura foi feita (LinkedIn, Gupy, Indeed, site da empresa, indicação…).
