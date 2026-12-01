@@ -50,6 +50,14 @@ Combinação curada de Profissão × Senioridade que lista as Competências tipi
 
 O alvo de médio prazo do usuário: Profissão + Senioridade + tipo de vaga (ex.: "Desenvolvedor Backend .NET, Pleno, remoto"). Corresponde a um Perfil de referência, cujas exigências são reforçadas ou complementadas pelas Vagas que o usuário salvou. O tipo de vaga (remoto, CLT, PJ…) organiza e filtra Vagas, mas não altera as Competências exigidas.
 
+## Competência declarada (Declared Skill)
+
+Uma Competência que o usuário afirma ter, com o Nível que ele mesmo se atribui (ex.: "SQL, Intermediário"). Pertence ao usuário, não a um Objetivo de carreira.
+
+## Repertório (Repertoire)
+
+O conjunto das Competências declaradas de um usuário. É o lado "o que eu sei" da comparação que produz as Lacunas.
+
 ## Exigência (Requirement)
 
 O que um alvo (Perfil de referência ou Vaga) pede sobre uma Competência: a Competência, o Nível exigido e a Importância — **Obrigatória** ou **Diferencial** (o "desejável" das vagas).
