@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (.NET)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # comentário com o resumo de cobertura
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar
+        run: dotnet restore JobTracker.slnx
+
+      # TreatWarningsAsErrors (Directory.Build.props): qualquer warning falha o build.
+      - name: Build (warnings como erro)
+        run: dotnet build JobTracker.slnx -c Release --no-restore
+
+      - name: Verificar formatação
+        run: dotnet format JobTracker.slnx --verify-no-changes --no-restore
+
+      - name: Testes do Domain (cobertura mínima de 90%)
+        run: >
+          dotnet test --project tests/JobTracker.Domain.Tests -c Release --no-build
+          --results-directory TestResults
+          --coverlet --coverlet-output-format cobertura --coverlet-file-prefix domain
+          --coverlet-include "[JobTracker.Domain]*"
+          --coverlet-threshold 90 --coverlet-threshold-type line
+
+      # Testes de integração usam SQL Server real via Testcontainers (Docker do runner).
+      - name: Testes de integração da Api
+        run: >
+          dotnet test --project tests/JobTracker.Api.Tests -c Release --no-build
+          --results-directory TestResults
+          --coverlet --coverlet-output-format cobertura --coverlet-file-prefix api
+          --coverlet-include "[JobTracker.*]*"
+
+      - name: Resumo de cobertura
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"TestResults/**/*cobertura*.xml" -targetdir:coverage -reporttypes:MarkdownSummaryGithub
+          cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comentar cobertura no PR
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('coverage/SummaryGithub.md') != '' }}
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: cobertura
+          path: coverage/SummaryGithub.md
+
+  frontend:
+    name: Frontend (SPA)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/JobTracker.Web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/JobTracker.Web/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Checagem de tipos
+        run: npm run typecheck
+
+      - name: Testes (Vitest)
+        run: npm test
