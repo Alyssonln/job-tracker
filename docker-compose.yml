@@ -1,0 +1,14 @@
+# SQL Server para desenvolvimento local. Senha só de desenvolvimento, nunca usada fora da máquina.
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "JobTracker_Dev_2026!"
+    ports:
+      - "1433:1433"
+    volumes:
+      - jobtracker-sql:/var/opt/mssql
+
+volumes:
+  jobtracker-sql:

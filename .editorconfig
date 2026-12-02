@@ -48,3 +48,7 @@ indent_size = 2
 [tests/**.cs]
 # Nomes de teste em pt-BR, frases separadas por sublinhado.
 dotnet_diagnostic.CA1707.severity = none
+
+[src/JobTracker.Infrastructure/Persistencia/Migrations/*.cs]
+# Código gerado pelo dotnet-ef.
+generated_code = true
