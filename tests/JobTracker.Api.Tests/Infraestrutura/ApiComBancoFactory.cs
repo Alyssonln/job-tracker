@@ -25,6 +25,9 @@ public class ApiComBancoFactory : ApiFactory, IAsyncLifetime
     /// <summary>Tentativas permitidas por IP nos endpoints de cadastro e login, por janela.</summary>
     protected virtual int LimiteDeTentativasDaConta => 10_000;
 
+    /// <summary>Chamadas permitidas por IP ao endpoint de acordar o banco, por janela.</summary>
+    protected virtual int LimiteDeChamadasParaAcordarOBanco => 10_000;
+
     public async ValueTask InitializeAsync()
     {
         var servidor = await SqlServerCompartilhado.ObterAsync();
@@ -46,6 +49,7 @@ public class ApiComBancoFactory : ApiFactory, IAsyncLifetime
         base.ConfigureWebHost(builder);
         builder.UseSetting($"ConnectionStrings:{DependencyInjection.ConnectionStringName}", _connectionString);
         builder.UseSetting("LimiteDeRequisicoes:Conta:Tentativas", LimiteDeTentativasDaConta.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        builder.UseSetting("LimiteDeRequisicoes:AcordarBanco:Tentativas", LimiteDeChamadasParaAcordarOBanco.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();

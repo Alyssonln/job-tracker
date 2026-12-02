@@ -51,6 +51,8 @@ npm --prefix src/JobTracker.Web run dev
 
 O Vite abre em http://localhost:5173 e encaminha `/api` para a Api.
 
+**Simular o servidor acordando**: com o app aberto e uma sessão ativa, pare o banco (`docker compose stop`) e recarregue a página. Depois de 3 segundos aparece "Acordando o servidor…" e o app tenta de novo sozinho por até cerca de 90 segundos; suba o banco (`docker compose up -d`) para vê-lo concluir, ou espere o prazo para ver "Tentar de novo".
+
 ## Testes e verificações
 
 Backend (todos os testes; exige Docker):
