@@ -3,12 +3,16 @@
 // Aplicada pelo workflow "Provisionar infraestrutura" (.github/workflows/provisionar.yml).
 targetScope = 'resourceGroup'
 
-@description('Região dos recursos: brazilsouth ou eastus (onde o F1 e a oferta gratuita do Azure SQL existirem).')
+@description('Região dos recursos: uma em que a assinatura possa criar o Azure SQL e o plano F1 Linux (o wizard consulta).')
 @allowed([
   'brazilsouth'
   'eastus'
+  'centralus'
+  'westus3'
+  'francecentral'
+  'swedencentral'
 ])
-param regiao string = 'brazilsouth'
+param regiao string
 
 @description('Nome do app: vira <nome>.azurewebsites.net e prefixo dos demais recursos. Ex.: jobtracker ou jobtracker-<sufixo>.')
 @minLength(3)
@@ -31,7 +35,16 @@ param inicioDoOrcamento string
 param limiteDoOrcamento int = 1
 
 var nomeDoBanco = 'jobtracker'
-var localizacaoDosDados = regiao == 'brazilsouth' ? 'Brazil' : 'United States'
+// Onde o Communication Services guarda os dados das mensagens, conforme a região escolhida.
+var localizacoesDosDados = {
+  brazilsouth: 'Brazil'
+  eastus: 'United States'
+  centralus: 'United States'
+  westus3: 'United States'
+  francecentral: 'France'
+  swedencentral: 'Europe'
+}
+var localizacaoDosDados = localizacoesDosDados[regiao]
 
 // Observabilidade: logs com retenção de 30 dias e teto diário para ficar na cota gratuita (5 GB/mês).
 resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {

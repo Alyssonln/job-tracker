@@ -226,8 +226,12 @@ if ! command -v az >/dev/null 2>&1; then
   exit 1
 fi
 command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1 || { warn "Faça login no GitHub CLI antes: gh auth login"; exit 1; }
-say "Vamos entrar na sua conta do Azure (abre o navegador)."
-az login --output none
+if az account show --output none 2>/dev/null; then
+  note "Já conectado ao Azure como $(az account show --query user.name --output tsv)."
+else
+  say "Vamos entrar na sua conta do Azure (abre o navegador)."
+  az login --output none
+fi
 az account list --query "[].{Nome:name, Id:id, Padrao:isDefault}" --output table
 ask AZURE_SUBSCRIPTION_ID "Id da assinatura a usar:"
 az account set --subscription "$AZURE_SUBSCRIPTION_ID"
@@ -244,19 +248,27 @@ confirm "A assinatura é pay-as-you-go (Pagamento conforme o uso)?" || { warn "C
 
 # ── 3 ────────────────────────────────────────────────────────────────────
 stage "Região"
-say "Conferindo onde o plano F1 Linux existe…"
-if az appservice list-locations --sku F1 --linux-workers-enabled --query "[].name" --output tsv | tr -d ' ' | grep -qi '^brazilsouth$'; then
-  note "F1 Linux disponível em Brazil South."
-else
-  warn "F1 Linux não apareceu em Brazil South: use eastus."
-fi
-say "A oferta gratuita do Azure SQL aparece ao criar um banco no portal."
-open_url "https://portal.azure.com/#create/Microsoft.SQLDatabase"
-step "Escolha a região (Brazil South) e veja se aparece a opção de aplicar a oferta gratuita."
-step "Não crie nada: só confira e feche a página."
-note "Se não souber confirmar no portal, use eastus, onde a oferta existe."
-ask AZURE_REGIAO "Região (brazilsouth ou eastus):"
-[[ "$AZURE_REGIAO" == "brazilsouth" || "$AZURE_REGIAO" == "eastus" ]] || { warn "Use brazilsouth ou eastus."; exit 1; }
+say "App e banco ficam na mesma região. Assinaturas novas costumam ter o Azure SQL bloqueado em"
+say "várias regiões; conferindo onde esta assinatura pode criar o banco e o plano F1 Linux…"
+# Regiões aceitas por infra/main.bicep, da mais próxima do Brasil para a mais distante.
+regioes_aceitas="brazilsouth eastus centralus westus3 francecentral swedencentral"
+regioes_f1=$(az appservice list-locations --sku F1 --linux-workers-enabled --query "[].name" --output tsv | tr -d ' \r' | tr '[:upper:]' '[:lower:]')
+regioes_livres=""
+for regiao in $regioes_aceitas; do
+  situacao=$(az rest --method get \
+    --url "https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/providers/Microsoft.Sql/locations/$regiao/capabilities" \
+    --uri-parameters api-version=2023-08-01 --query status --output tsv 2>/dev/null | tr -d '\r')
+  if [[ "$situacao" == "Available" ]] && grep -qx "$regiao" <<<"$regioes_f1"; then
+    note "$regiao: disponível"
+    regioes_livres+=" $regiao"
+  else
+    note "$regiao: bloqueada para esta assinatura"
+  fi
+done
+[[ -n "$regioes_livres" ]] || { warn "Nenhuma região aceita está liberada; abra um chamado de suporte ('Service and subscription limits')."; exit 1; }
+note "Fora do Brasil, a política de privacidade deve informar a transferência internacional dos dados."
+ask AZURE_REGIAO "Região (uma das disponíveis:$regioes_livres):"
+grep -qw -- "$AZURE_REGIAO" <<<"$regioes_livres" || { warn "Escolha uma das disponíveis:$regioes_livres"; exit 1; }
 write_env AZURE_REGIAO "$AZURE_REGIAO"
 
 # ── 4 ────────────────────────────────────────────────────────────────────
