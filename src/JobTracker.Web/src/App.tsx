@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { LayoutDoApp } from '@/layout/LayoutDoApp'
 import { PaginaCadastrar } from '@/paginas/acesso/PaginaCadastrar'
+import { PaginaConfirmarEmail } from '@/paginas/acesso/PaginaConfirmarEmail'
 import { PaginaEntrar } from '@/paginas/acesso/PaginaEntrar'
 import { PaginaNaoEncontrada } from '@/paginas/PaginaNaoEncontrada'
 import {
@@ -21,6 +22,7 @@ export function App() {
       {/* Públicas */}
       <Route path="entrar" element={<PaginaEntrar />} />
       <Route path="cadastrar" element={<PaginaCadastrar />} />
+      <Route path="confirmar-email" element={<PaginaConfirmarEmail />} />
       <Route path="termos-de-uso" element={<PaginaTermosDeUso />} />
       <Route path="politica-de-privacidade" element={<PaginaPoliticaDePrivacidade />} />
 

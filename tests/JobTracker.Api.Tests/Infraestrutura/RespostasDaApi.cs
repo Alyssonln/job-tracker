@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
+using JobTracker.Application.Email;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace JobTracker.Api.Tests.Infraestrutura;
 
@@ -15,6 +18,30 @@ public static class RespostasDaApi
         return problema.ShouldNotBeNull();
     }
 
+    /// <summary>Conta da sessão do cliente (falha se não houver sessão).</summary>
+    public static async Task<ContaResposta> LerContaAsync(ClienteDaApi cliente)
+    {
+        var resposta = await cliente.ObterContaAtualAsync();
+        resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var conta = await resposta.Content.ReadFromJsonAsync<ContaResposta>(TestContext.Current.CancellationToken);
+        return conta.ShouldNotBeNull();
+    }
+
+    /// <summary>O link de confirmação contido no texto do e-mail.</summary>
+    public static Uri LinkDeConfirmacao(MensagemDeEmail mensagem)
+    {
+        var link = Regex.Match(mensagem.Texto, @"https://\S+/confirmar-email\?\S+");
+        link.Success.ShouldBeTrue($"O e-mail não tem link de confirmação:{Environment.NewLine}{mensagem.Texto}");
+        return new Uri(link.Value);
+    }
+
+    /// <summary>Usuário e token do link, como o SPA os lê da barra de endereço.</summary>
+    public static (string Usuario, string Token) LerLinkDeConfirmacao(Uri link)
+    {
+        var parametros = QueryHelpers.ParseQuery(link.Query);
+        return (parametros["usuario"].ToString(), parametros["token"].ToString());
+    }
+
     public static async Task DeveSerErroDeValidacao(HttpResponseMessage resposta, string campo, string mensagem)
     {
         resposta.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -26,4 +53,4 @@ public static class RespostasDaApi
 
 public sealed record ContaResposta(string Nome, string Email, bool EmailConfirmado);
 
-public sealed record ProblemaResposta(string Title, Dictionary<string, string[]>? Errors);
+public sealed record ProblemaResposta(string Title, string? Detail, Dictionary<string, string[]>? Errors);

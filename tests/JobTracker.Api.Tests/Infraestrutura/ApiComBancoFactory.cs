@@ -1,4 +1,5 @@
 using JobTracker.Infrastructure;
+using JobTracker.Infrastructure.Email;
 using JobTracker.Infrastructure.Persistencia;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -21,6 +22,9 @@ public class ApiComBancoFactory : ApiFactory, IAsyncLifetime
 
     /// <summary>Relógio da Api; avance-o para simular a passagem do tempo.</summary>
     public FakeTimeProvider Relogio { get; } = new(DateTimeOffset.UtcNow);
+
+    /// <summary>E-mails que a Api "enviou" (adaptador falso em memória).</summary>
+    public EmailEmMemoria Emails => Services.GetRequiredService<EmailEmMemoria>();
 
     /// <summary>Tentativas permitidas por IP nos endpoints de cadastro e login, por janela.</summary>
     protected virtual int LimiteDeTentativasDaConta => 10_000;

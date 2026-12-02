@@ -12,4 +12,7 @@ public static class RegrasDaConta
     public const int TentativasAntesDoBloqueio = 5;
 
     public static readonly TimeSpan DuracaoDoBloqueio = TimeSpan.FromMinutes(15);
+
+    /// <summary>Validade dos links enviados por e-mail (confirmação, recuperação, troca de e-mail).</summary>
+    public static readonly TimeSpan ValidadeDosLinksPorEmail = TimeSpan.FromHours(1);
 }
