@@ -16,8 +16,9 @@ builder.Services.AddControllers(options =>
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddConfiguracaoDoApp(builder.Configuration);
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddSessaoPorCookie();
 builder.Services.AddLimiteDeRequisicoes(builder.Configuration);
 

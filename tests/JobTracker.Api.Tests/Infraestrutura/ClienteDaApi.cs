@@ -30,6 +30,12 @@ public sealed class ClienteDaApi(HttpClient http) : IDisposable
     public Task<HttpResponseMessage> SairAsync() =>
         EnviarERenovarTokenAsync("/api/conta/sair", new { });
 
+    public Task<HttpResponseMessage> ConfirmarEmailAsync(string usuario, string token) =>
+        EnviarERenovarTokenAsync("/api/conta/confirmar-email", new { usuario, token });
+
+    public Task<HttpResponseMessage> ReenviarConfirmacaoAsync() =>
+        EnviarERenovarTokenAsync("/api/conta/reenviar-confirmacao", new { });
+
     public Task<HttpResponseMessage> ObterContaAtualAsync() => http.GetAsync("/api/conta", Cancelamento);
 
     public void Dispose() => http.Dispose();
