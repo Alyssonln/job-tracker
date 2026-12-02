@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# SPA compilado para dentro da Api
+src/JobTracker.Api/wwwroot/
+
+# Node
+node_modules/
+
+# Editor
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code: worktrees locais
+.claude/worktrees/

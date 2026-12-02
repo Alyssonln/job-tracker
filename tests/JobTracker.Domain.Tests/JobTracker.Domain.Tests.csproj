@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      O Domain ainda não tem código (o TDD do domínio começa no Rastreador de Candidaturas).
+      Ignora o código de saída 8 ("zero testes executados"); remover junto com o primeiro teste do Domain.
+    -->
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\JobTracker.Domain\JobTracker.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
