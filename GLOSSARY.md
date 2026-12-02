@@ -22,6 +22,10 @@ A situação geral de uma Candidatura, num conjunto fixo de valores comuns a tod
 
 Uma Vaga apenas salva não tem Candidatura — não existe Status "Salva". Uma Vaga sem Candidatura é uma **Vaga de interesse**.
 
+## Resposta da empresa (Company Response)
+
+Uma Candidatura **teve resposta** quando seu histórico passou alguma vez por Em processo, Proposta, Contratada ou Reprovada (ser reprovado também é resposta). Não teve resposta quando foi de Candidatada direto para Sem resposta ou Desistência. Uma Candidatura em Candidatada há menos de 30 dias está **aguardando** e ainda não conta nem como resposta nem como falta dela.
+
 ## Etapa (Stage)
 
 Um passo concreto do processo seletivo de uma Candidatura específica, nomeado livremente pelo usuário (ex.: "Teste técnico", "Entrevista com gestor"), com data e resultado (**Pendente**, **Aprovado** ou **Reprovado**). Forma o histórico detalhado da Candidatura; não substitui o Status.
