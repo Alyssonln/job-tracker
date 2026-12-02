@@ -15,7 +15,7 @@ param regiao string = 'brazilsouth'
 @maxLength(40)
 param nomeDoApp string
 
-@description('E-mail que recebe os alertas de orçamento e de cota do banco.')
+@description('E-mail que recebe o alerta de orçamento.')
 param emailDosAlertas string
 
 @description('Nome (login) da identidade administradora do Azure SQL: a identidade do GitHub (OIDC) que provisiona e roda as migrations.')
@@ -229,7 +229,8 @@ resource appEnviaEmail 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
-// Alertas: orçamento estourado e cota gratuita do banco acabando.
+// Alerta de orçamento (gratuito). Sem alerta de métrica para a cota do banco: regras de métrica são
+// cobradas, e o AutoPause já impede cobrança de excedente quando a cota gratuita acaba.
 resource orcamento 'Microsoft.Consumption/budgets@2023-11-01' = {
   name: '${nomeDoApp}-orcamento'
   properties: {
@@ -250,56 +251,6 @@ resource orcamento 'Microsoft.Consumption/budgets@2023-11-01' = {
         ]
       }
     }
-  }
-}
-
-resource grupoDeAlertas 'Microsoft.Insights/actionGroups@2023-01-01' = {
-  name: '${nomeDoApp}-alertas'
-  location: 'global'
-  properties: {
-    groupShortName: 'jobtracker'
-    enabled: true
-    emailReceivers: [
-      {
-        name: 'email'
-        emailAddress: emailDosAlertas
-        useCommonAlertSchema: true
-      }
-    ]
-  }
-}
-
-resource alertaDeCotaDoBanco 'Microsoft.Insights/metricAlerts@2018-03-01' = {
-  name: '${nomeDoApp}-cota-do-banco'
-  location: 'global'
-  properties: {
-    description: 'Menos de 10.000 vCore-segundos restantes no limite gratuito do mês do Azure SQL.'
-    severity: 2
-    enabled: true
-    scopes: [
-      sqlDatabase.id
-    ]
-    evaluationFrequency: 'PT1H'
-    windowSize: 'PT1H'
-    criteria: {
-      'odata.type': 'Microsoft.Azure.Monitor.SingleResourceMultipleMetricCriteria'
-      allOf: [
-        {
-          criterionType: 'StaticThresholdCriterion'
-          name: 'CotaGratuitaRestante'
-          metricNamespace: 'Microsoft.Sql/servers/databases'
-          metricName: 'free_amount_remaining'
-          operator: 'LessThan'
-          threshold: 10000
-          timeAggregation: 'Minimum'
-        }
-      ]
-    }
-    actions: [
-      {
-        actionGroupId: grupoDeAlertas.id
-      }
-    ]
   }
 }
 

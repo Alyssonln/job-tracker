@@ -334,7 +334,7 @@ fi
 # ── 9 ────────────────────────────────────────────────────────────────────
 stage "Variáveis e ambiente no GitHub"
 say "Os workflows leem estes valores das variáveis do repositório (nenhum é segredo)."
-ask EMAIL_DOS_ALERTAS "E-mail que recebe os alertas de orçamento e de cota do banco:"
+ask EMAIL_DOS_ALERTAS "E-mail que recebe o alerta de orçamento:"
 write_env EMAIL_DOS_ALERTAS "$EMAIL_DOS_ALERTAS"
 write_env INICIO_DO_ORCAMENTO "$(_existing INICIO_DO_ORCAMENTO || date +%Y-%m-01)"
 gh api --method PUT "repos/$REPOSITORIO/environments/$AMBIENTE_DO_GITHUB" --silent
@@ -379,7 +379,7 @@ step "Logs: requests | where name has 'conta' — confira que não há e-mails, 
 step "Cold start: deixe o app parado ~30 min, abra de novo e veja a duração da primeira requisição"
 step "em Desempenho (ou: requests | top 5 by timestamp desc | project timestamp, name, duration)."
 open_url "https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/budgets"
-step "Confira o orçamento $AZURE_NOME_DO_APP-orcamento e, em Monitor > Alertas, a regra $AZURE_NOME_DO_APP-cota-do-banco."
+step "Confira o orçamento $AZURE_NOME_DO_APP-orcamento (alerta por e-mail acima de 1/mês)."
 ask COLD_START "Cold start medido (ex.: 25 s):"
 write_env COLD_START "$COLD_START"
 if confirm "Registrar o checklist no ticket #28 (comentário público no GitHub)?"; then

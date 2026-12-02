@@ -75,7 +75,7 @@ O CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) roda tudo isso em ca
 
 ## Deploy no Azure
 
-Tudo no gratuito: App Service F1 (Linux), Azure SQL no limite gratuito com AutoPause, Application Insights (30 dias de retenção, IP mascarado, sem corpo de requisição nem query string), Azure Communication Services para e-mail e alertas de orçamento e de cota do banco. A infraestrutura está em [infra/main.bicep](infra/main.bicep).
+Tudo no gratuito: App Service F1 (Linux), Azure SQL no limite gratuito com AutoPause, Application Insights (30 dias de retenção, IP mascarado, sem corpo de requisição nem query string), Azure Communication Services para e-mail e alerta de orçamento. O banco pausa sozinho quando a cota gratuita do mês acaba, sem cobrar excedente. A infraestrutura está em [infra/main.bicep](infra/main.bicep).
 
 **Configuração inicial (uma vez):** o wizard cria a identidade do GitHub no Azure (OIDC, sem senha nem segredo), o grupo de recursos e as variáveis do repositório, e roda o primeiro provisionamento e deploy. Exige o Azure CLI e o GitHub CLI logado; rode no Git Bash, na raiz do repositório:
 
