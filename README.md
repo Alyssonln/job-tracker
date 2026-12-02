@@ -18,14 +18,29 @@ Rastreador de candidaturas com plano de desenvolvimento de carreira. Domínio de
 
 - .NET SDK 10
 - Node.js 24
-- Docker Desktop em execução (os testes de integração sobem um SQL Server via Testcontainers)
+- Docker Desktop em execução (SQL Server local e testes de integração via Testcontainers)
+- Certificado HTTPS de desenvolvimento do .NET confiável (os cookies de sessão são `Secure`), uma vez por máquina:
+
+```powershell
+dotnet dev-certs https --trust
+```
 
 ## Rodar localmente
 
-**Api servindo o SPA na mesma origem** (compila o SPA para `wwwroot` e sobe em http://localhost:5146):
+**Banco de dados**: SQL Server em container (só para desenvolvimento) e as migrations. As migrations nunca rodam na inicialização do app.
 
 ```powershell
-dotnet run --project src/JobTracker.Api --launch-profile http -p:BuildSpa=true
+docker compose up -d --wait
+```
+
+```powershell
+dotnet tool restore; dotnet ef database update --project src/JobTracker.Infrastructure --startup-project src/JobTracker.Api
+```
+
+**Api servindo o SPA na mesma origem** (compila o SPA para `wwwroot` e sobe em https://localhost:7286):
+
+```powershell
+dotnet run --project src/JobTracker.Api --launch-profile https -p:BuildSpa=true
 ```
 
 **Desenvolvimento do SPA com recarga automática**: com a Api rodando (comando acima, ou sem `-p:BuildSpa=true`), em outro terminal:

@@ -6,16 +6,17 @@ namespace JobTracker.Application;
 
 public static class DependencyInjection
 {
-    private static readonly Type[] HandlerInterfaces = [typeof(ICommandHandler<,>), typeof(IQueryHandler<,>)];
+    private static readonly Type[] ScannedInterfaces = [typeof(ICommandHandler<,>), typeof(IQueryHandler<,>), typeof(IValidator<>)];
 
     /// <summary>
-    /// Registra todos os handlers de casos de uso desta camada e aplica os decorators transversais.
+    /// Registra todos os handlers e validadores de casos de uso desta camada e aplica os decorators transversais.
     /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
 
-        // O último decorator registrado é o mais externo.
+        // O último decorator registrado é o mais externo: logging envolve a validação.
+        services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationCommandHandlerDecorator<,>));
         services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingCommandHandlerDecorator<,>));
         services.Decorate(typeof(IQueryHandler<,>), typeof(LoggingQueryHandlerDecorator<,>));
 
@@ -28,7 +29,7 @@ public static class DependencyInjection
 
         foreach (var implementation in handlers)
         {
-            foreach (var service in implementation.GetInterfaces().Where(IsHandlerInterface))
+            foreach (var service in implementation.GetInterfaces().Where(IsScannedInterface))
             {
                 services.AddScoped(service, implementation);
             }
@@ -70,6 +71,6 @@ public static class DependencyInjection
             _ => throw new InvalidOperationException($"Registro sem implementação para {descriptor.ServiceType}."),
         };
 
-    private static bool IsHandlerInterface(Type type) =>
-        type.IsGenericType && HandlerInterfaces.Contains(type.GetGenericTypeDefinition());
+    private static bool IsScannedInterface(Type type) =>
+        type.IsGenericType && ScannedInterfaces.Contains(type.GetGenericTypeDefinition());
 }

@@ -34,7 +34,8 @@ export default defineConfig({
     // produto.json (configuração central) fica na raiz do repositório.
     fs: { allow: [raizDoRepositorio] },
     proxy: {
-      '/api': 'http://localhost:5146',
+      // A Api roda em HTTPS no desenvolvimento: os cookies de sessão e antiforgery são Secure.
+      '/api': { target: 'https://localhost:7286', secure: false },
     },
   },
   test: {

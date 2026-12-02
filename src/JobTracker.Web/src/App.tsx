@@ -1,11 +1,41 @@
-import { Route, Routes } from 'react-router'
-import { PaginaInicial } from '@/paginas/PaginaInicial'
+import { Navigate, Route, Routes } from 'react-router'
+import { LayoutDoApp } from '@/layout/LayoutDoApp'
+import { PaginaCadastrar } from '@/paginas/acesso/PaginaCadastrar'
+import { PaginaEntrar } from '@/paginas/acesso/PaginaEntrar'
 import { PaginaNaoEncontrada } from '@/paginas/PaginaNaoEncontrada'
+import {
+  PaginaCandidaturas,
+  PaginaMeuPerfil,
+  PaginaMinhaTrilha,
+  PaginaPainel,
+  PaginaPoliticaDePrivacidade,
+  PaginaRepertorio,
+  PaginaTermosDeUso,
+} from '@/paginas/SecaoVazia'
+import { ROTA_INICIAL } from '@/rotas/retorno'
+import { RotaProtegida } from '@/rotas/RotaProtegida'
 
 export function App() {
   return (
     <Routes>
-      <Route index element={<PaginaInicial />} />
+      {/* Públicas */}
+      <Route path="entrar" element={<PaginaEntrar />} />
+      <Route path="cadastrar" element={<PaginaCadastrar />} />
+      <Route path="termos-de-uso" element={<PaginaTermosDeUso />} />
+      <Route path="politica-de-privacidade" element={<PaginaPoliticaDePrivacidade />} />
+
+      {/* Internas: exigem sessão */}
+      <Route element={<RotaProtegida />}>
+        <Route element={<LayoutDoApp />}>
+          <Route index element={<Navigate to={ROTA_INICIAL} replace />} />
+          <Route path="candidaturas" element={<PaginaCandidaturas />} />
+          <Route path="minha-trilha" element={<PaginaMinhaTrilha />} />
+          <Route path="repertorio" element={<PaginaRepertorio />} />
+          <Route path="painel" element={<PaginaPainel />} />
+          <Route path="meu-perfil" element={<PaginaMeuPerfil />} />
+        </Route>
+      </Route>
+
       <Route path="*" element={<PaginaNaoEncontrada />} />
     </Routes>
   )
