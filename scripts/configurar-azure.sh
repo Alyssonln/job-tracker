@@ -214,6 +214,11 @@ banner "JobTracker: deploy no Azure (#28)"
 
 # ── 1 ────────────────────────────────────────────────────────────────────
 stage "Azure CLI e login"
+# Recém-instalado pelo winget, o Azure CLI pode ainda não estar no PATH deste terminal.
+PASTA_DO_AZ="/c/Program Files/Microsoft SDKs/Azure/CLI2/wbin"
+if ! command -v az >/dev/null 2>&1 && [[ -d "$PASTA_DO_AZ" ]]; then
+  export PATH="$PASTA_DO_AZ:$PATH"
+fi
 if ! command -v az >/dev/null 2>&1; then
   warn "O Azure CLI não está instalado."
   step "Em um PowerShell, rode: winget install -e --id Microsoft.AzureCLI"
