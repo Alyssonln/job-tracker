@@ -1,6 +1,6 @@
 using System.Net;
 using JobTracker.Api.Tests.Infraestrutura;
-using static JobTracker.Api.Tests.Conta.CadastroTests;
+using static JobTracker.Api.Tests.Infraestrutura.RespostasDaApi;
 
 namespace JobTracker.Api.Tests.Conta;
 

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using JobTracker.Api.Tests.Infraestrutura;
-using static JobTracker.Api.Tests.Conta.CadastroTests;
+using static JobTracker.Api.Tests.Infraestrutura.RespostasDaApi;
 
 namespace JobTracker.Api.Tests.Conta;
 
@@ -89,6 +89,6 @@ public class LoginTests(ApiComBancoFactory api) : IClassFixture<ApiComBancoFacto
         return email;
     }
 
-    private static async Task<string?> TituloDoProblemaAsync(HttpResponseMessage resposta) =>
-        (await resposta.Content.ReadFromJsonAsync<ProblemaDeValidacao>(TestContext.Current.CancellationToken))?.Title;
+    private static async Task<string> TituloDoProblemaAsync(HttpResponseMessage resposta) =>
+        (await LerProblemaAsync(resposta)).Title;
 }

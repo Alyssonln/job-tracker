@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using JobTracker.Api.Tests.Infraestrutura;
+using static JobTracker.Api.Tests.Infraestrutura.RespostasDaApi;
 
 namespace JobTracker.Api.Tests.Conta;
 
@@ -19,6 +20,20 @@ public class CadastroTests(ApiComBancoFactory api) : IClassFixture<ApiComBancoFa
         conta.StatusCode.ShouldBe(HttpStatusCode.OK);
         var corpo = await conta.Content.ReadFromJsonAsync<ContaResposta>(TestContext.Current.CancellationToken);
         corpo.ShouldBe(new ContaResposta("Ana Souza", email, EmailConfirmado: false));
+    }
+
+    [Theory]
+    [InlineData("o'neil.{0}@exemplo.com")]
+    [InlineData("joão.{0}@exemplo.com.br")]
+    [InlineData("ana+vagas.{0}@exemplo.com")]
+    public async Task Email_valido_com_apostrofo_acento_ou_mais_tambem_cadastra(string modelo)
+    {
+        using var cliente = api.CriarCliente();
+        var email = string.Format(System.Globalization.CultureInfo.InvariantCulture, modelo, Guid.NewGuid().ToString("N"));
+
+        var resposta = await cliente.CadastrarAsync("Ana", email, "senha longa e facil");
+
+        resposta.StatusCode.ShouldBe(HttpStatusCode.Created);
     }
 
     [Fact]
@@ -59,22 +74,6 @@ public class CadastroTests(ApiComBancoFactory api) : IClassFixture<ApiComBancoFa
         var resposta = await segundo.CadastrarAsync("Outra Ana", email.ToUpperInvariant(), "outra senha qualquer");
 
         resposta.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        var problema = await resposta.Content.ReadFromJsonAsync<ProblemaDeValidacao>(TestContext.Current.CancellationToken);
-        problema.ShouldNotBeNull().Title.ShouldBe("Já existe uma conta com este e-mail.");
+        (await LerProblemaAsync(resposta)).Title.ShouldBe("Já existe uma conta com este e-mail.");
     }
-
-    internal static async Task DeveSerErroDeValidacao(HttpResponseMessage resposta, string campo, string mensagem)
-    {
-        resposta.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        resposta.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
-        var problema = await resposta.Content.ReadFromJsonAsync<ProblemaDeValidacao>(TestContext.Current.CancellationToken);
-        problema.ShouldNotBeNull().Errors.ShouldContainKey(campo);
-        problema.Errors[campo].ShouldContain(mensagem);
-    }
-
-    internal static string EmailUnico() => $"pessoa-{Guid.NewGuid():N}@exemplo.com.br";
-
-    internal sealed record ContaResposta(string Nome, string Email, bool EmailConfirmado);
-
-    internal sealed record ProblemaDeValidacao(string Title, Dictionary<string, string[]> Errors);
 }

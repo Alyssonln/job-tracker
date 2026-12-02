@@ -1,7 +1,6 @@
 using System.Globalization;
 using JobTracker.Application.Abstractions;
 using JobTracker.Application.Conta;
-using JobTracker.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -14,7 +13,7 @@ public sealed class ContaController : ControllerBase
 {
     private static readonly string MensagemDeBloqueio = string.Create(
         CultureInfo.InvariantCulture,
-        $"Login bloqueado por {DependencyInjection.DuracaoDoBloqueio.TotalMinutes} minutos após {DependencyInjection.TentativasAntesDoBloqueio} tentativas sem sucesso.");
+        $"Login bloqueado por {RegrasDaConta.DuracaoDoBloqueio.TotalMinutes} minutos após {RegrasDaConta.TentativasAntesDoBloqueio} tentativas sem sucesso.");
 
     [HttpPost("cadastrar")]
     [AllowAnonymous]

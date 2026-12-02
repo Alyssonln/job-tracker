@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using JobTracker.Api.Tests.Infraestrutura;
-using static JobTracker.Api.Tests.Conta.CadastroTests;
+using static JobTracker.Api.Tests.Infraestrutura.RespostasDaApi;
 
 namespace JobTracker.Api.Tests.Conta;
 

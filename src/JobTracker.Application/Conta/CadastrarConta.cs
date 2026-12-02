@@ -7,18 +7,15 @@ public sealed record CadastrarConta(string Nome, string Email, string Senha);
 
 internal sealed class CadastrarContaValidator : IValidator<CadastrarConta>
 {
-    public const int TamanhoMinimoDaSenha = 8;
-    public const int TamanhoMaximoDoNome = 100;
-
     public IEnumerable<ValidationError> Validate(CadastrarConta command)
     {
         if (string.IsNullOrWhiteSpace(command.Nome))
         {
             yield return new("nome", "Informe seu nome.");
         }
-        else if (command.Nome.Trim().Length > TamanhoMaximoDoNome)
+        else if (command.Nome.Trim().Length > RegrasDaConta.TamanhoMaximoDoNome)
         {
-            yield return new("nome", $"O nome pode ter no máximo {TamanhoMaximoDoNome} caracteres.");
+            yield return new("nome", $"O nome pode ter no máximo {RegrasDaConta.TamanhoMaximoDoNome} caracteres.");
         }
 
         if (!EmailValido(command.Email))
@@ -26,9 +23,9 @@ internal sealed class CadastrarContaValidator : IValidator<CadastrarConta>
             yield return new("email", "Informe um e-mail válido.");
         }
 
-        if ((command.Senha ?? string.Empty).Length < TamanhoMinimoDaSenha)
+        if ((command.Senha ?? string.Empty).Length < RegrasDaConta.TamanhoMinimoDaSenha)
         {
-            yield return new("senha", $"A senha deve ter pelo menos {TamanhoMinimoDaSenha} caracteres.");
+            yield return new("senha", $"A senha deve ter pelo menos {RegrasDaConta.TamanhoMinimoDaSenha} caracteres.");
         }
     }
 

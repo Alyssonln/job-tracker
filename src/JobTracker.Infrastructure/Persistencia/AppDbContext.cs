@@ -1,3 +1,4 @@
+using JobTracker.Application.Conta;
 using JobTracker.Infrastructure.Identidade;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -14,7 +15,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
         builder.Entity<Usuario>(usuario =>
         {
-            usuario.Property(u => u.Nome).HasMaxLength(100).IsRequired();
+            usuario.Property(u => u.Nome).HasMaxLength(RegrasDaConta.TamanhoMaximoDoNome).IsRequired();
         });
     }
 }

@@ -1,6 +1,7 @@
 using JobTracker.Api;
 using JobTracker.Application;
 using JobTracker.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,8 +21,19 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSessaoPorCookie();
 builder.Services.AddLimiteDeRequisicoes(builder.Configuration);
 
+// No Azure App Service a Api só é alcançada pelo proxy da plataforma, que informa o IP e o
+// esquema de origem; sem isso, o limite por IP valeria para todos de uma vez.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseDefaultFiles();

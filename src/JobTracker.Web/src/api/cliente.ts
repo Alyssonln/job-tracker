@@ -58,6 +58,10 @@ export async function enviar<T = void>(metodo: 'POST' | 'PUT' | 'PATCH' | 'DELET
 
 async function lerResposta<T>(resposta: Response): Promise<T> {
   if (!resposta.ok) {
+    if (resposta.status === 401) {
+      // Sem sessão (expirou ou foi encerrada): o token antiforgery era da identidade antiga.
+      tokenAntiforgery = undefined
+    }
     const problema = (await resposta.json().catch(() => undefined)) as Problema | undefined
     throw new ErroDaApi(resposta.status, problema)
   }
