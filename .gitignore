@@ -18,3 +18,6 @@ node_modules/
 
 # Claude Code: worktrees locais
 .claude/worktrees/
+
+# Valores do scripts/configurar-azure.sh (deploy no Azure)
+.azure-setup.env
