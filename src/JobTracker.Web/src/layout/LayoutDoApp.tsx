@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { produto } from '@/config/produto'
 import { cn } from '@/lib/utils'
+import { AvisoDeEmailNaoConfirmado } from './AvisoDeEmailNaoConfirmado'
 
 const secoes = [
   { para: '/candidaturas', rotulo: 'Candidaturas', Icone: ClipboardList },
@@ -39,6 +40,7 @@ export function LayoutDoApp() {
       </Sheet>
 
       <main className="min-w-0">
+        <AvisoDeEmailNaoConfirmado />
         <Outlet />
       </main>
     </div>

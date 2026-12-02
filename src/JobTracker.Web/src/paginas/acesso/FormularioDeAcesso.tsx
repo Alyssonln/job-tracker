@@ -1,10 +1,9 @@
 import type { FormEvent, ReactNode } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { produto } from '@/config/produto'
+import { MolduraDeAcesso } from './MolduraDeAcesso'
 
-/** Moldura comum das telas públicas de acesso (entrar, cadastrar). */
+/** Formulário das telas públicas de acesso (entrar, cadastrar). */
 export function FormularioDeAcesso({
   titulo,
   descricao,
@@ -24,25 +23,12 @@ export function FormularioDeAcesso({
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted p-4">
-      <div className="w-full max-w-sm">
-        <p className="mb-4 text-center text-xl font-semibold">{produto.nome}</p>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h1 className="text-xl">{titulo}</h1>
-            </CardTitle>
-            <CardDescription>{descricao}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form className="flex flex-col gap-4" onSubmit={enviar} noValidate>
-              {children}
-            </form>
-            <div className="mt-4 text-center text-sm text-muted-foreground">{rodape}</div>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+    <MolduraDeAcesso titulo={titulo} descricao={descricao}>
+      <form className="flex flex-col gap-4" onSubmit={enviar} noValidate>
+        {children}
+      </form>
+      <div className="mt-4 text-center text-sm text-muted-foreground">{rodape}</div>
+    </MolduraDeAcesso>
   )
 }
 
