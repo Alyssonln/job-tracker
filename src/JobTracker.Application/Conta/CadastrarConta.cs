@@ -1,4 +1,3 @@
-using System.Net.Mail;
 using JobTracker.Application.Abstractions;
 using Microsoft.Extensions.Logging;
 
@@ -19,24 +18,15 @@ internal sealed class CadastrarContaValidator : IValidator<CadastrarConta>
             yield return new("nome", $"O nome pode ter no máximo {RegrasDaConta.TamanhoMaximoDoNome} caracteres.");
         }
 
-        if (!EmailValido(command.Email))
+        if (!RegrasDaConta.EmailValido(command.Email))
         {
             yield return new("email", "Informe um e-mail válido.");
         }
 
-        if ((command.Senha ?? string.Empty).Length < RegrasDaConta.TamanhoMinimoDaSenha)
+        if (RegrasDaConta.SenhaCurta(command.Senha))
         {
-            yield return new("senha", $"A senha deve ter pelo menos {RegrasDaConta.TamanhoMinimoDaSenha} caracteres.");
+            yield return new("senha", RegrasDaConta.MensagemDeSenhaCurta);
         }
-    }
-
-    private static bool EmailValido(string? email)
-    {
-        var limpo = email?.Trim();
-        return !string.IsNullOrEmpty(limpo)
-            && MailAddress.TryCreate(limpo, out var endereco)
-            && endereco.Address == limpo
-            && endereco.Host.Contains('.', StringComparison.Ordinal);
     }
 }
 

@@ -1,4 +1,3 @@
-using System.Globalization;
 using JobTracker.Application.Email;
 
 namespace JobTracker.Application.Conta;
@@ -19,16 +18,13 @@ internal sealed class EnvioDaConfirmacaoDeEmail(IContaService contas, IEnvioDeEm
         await email.EnviarAsync(ModeloDeEmail(pendente, link), cancellationToken);
     }
 
-    private MensagemDeEmail ModeloDeEmail(ConfirmacaoDeEmailPendente pendente, Uri link)
+    private MensagemDeEmail ModeloDeEmail(LinkPorEmailPendente pendente, Uri link)
     {
-        var horas = RegrasDaConta.ValidadeDosLinksPorEmail.TotalHours.ToString(CultureInfo.InvariantCulture);
-        var validade = horas == "1" ? "1 hora" : $"{horas} horas";
-
         var paragrafos = new[]
         {
             $"Olá, {pendente.Nome}!",
             $"Confirme que este e-mail é seu para usar todos os recursos do {app.NomeDoProduto}, como a recuperação de senha.",
-            $"O link vale por {validade}. Se você não criou uma conta no {app.NomeDoProduto}, ignore este e-mail.",
+            $"O link vale por {RegrasDaConta.ValidadeDosLinksPorExtenso}. Se você não criou uma conta no {app.NomeDoProduto}, ignore este e-mail.",
         };
 
         return ModelosDeEmail.Montar(

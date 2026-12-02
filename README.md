@@ -51,7 +51,7 @@ npm --prefix src/JobTracker.Web run dev
 
 O Vite abre em http://localhost:5173 e encaminha `/api` para a Api.
 
-**E-mails de conta**: em desenvolvimento nenhum e-mail é enviado. O adaptador em memória (`Email:Provedor = EmMemoria`) escreve cada mensagem, com o link de confirmação, no log do console da Api. Os links usam o endereço de `App:Url` (`https://localhost:7286` em desenvolvimento).
+**E-mails de conta**: em desenvolvimento nenhum e-mail é enviado. O adaptador em memória (`Email:Provedor = EmMemoria`) escreve cada mensagem, com o link (confirmação de e-mail, redefinição de senha), no log do console da Api. Os links usam o endereço de `App:Url` (`https://localhost:7286` em desenvolvimento).
 
 ## Configuração de produção
 

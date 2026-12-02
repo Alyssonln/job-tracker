@@ -85,3 +85,20 @@ export function useReenviarConfirmacao() {
     },
   })
 }
+
+/** Pede o link de redefinição de senha; a resposta é a mesma exista ou não a conta. */
+export function useSolicitarRecuperacaoDeSenha() {
+  return useMutation({
+    mutationFn: (dados: { email: string }) => enviar('POST', '/api/conta/recuperar-senha', dados),
+  })
+}
+
+/** Redefine a senha com o link do e-mail; a Api já abre a sessão neste navegador. */
+export function useRedefinirSenha() {
+  const aoMudarDeSessao = useAoMudarDeSessao()
+  return useMutation({
+    mutationFn: (dados: { usuario: string; token: string; novaSenha: string }) =>
+      enviar('POST', '/api/conta/redefinir-senha', dados),
+    onSuccess: aoMudarDeSessao,
+  })
+}
