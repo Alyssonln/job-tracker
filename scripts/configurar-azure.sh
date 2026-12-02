@@ -202,6 +202,8 @@ finish() {
 #   bash scripts/configurar-azure.sh
 # Os valores ficam em .azure-setup.env (fora do git) para as próximas execuções; nenhum é segredo.
 ENV_FILE=".azure-setup.env"
+# No Git Bash, argumentos que começam com "/" (como /subscriptions/...) virariam caminhos do Windows.
+export MSYS_NO_PATHCONV=1
 REPOSITORIO="Alyssonln/job-tracker"
 AMBIENTE_DO_GITHUB="producao"
 NOME_DA_IDENTIDADE_DO_GITHUB="jobtracker-github"
