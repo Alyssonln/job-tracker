@@ -30,7 +30,7 @@ public class PoliticaDeLogsTests(PoliticaDeLogsTests.ApiComTodosOsLogs api) : IC
 
         // Garante que a captura viu de fato os detalhes (inclusive os comandos SQL do EF Core).
         registros.ShouldContain(r => r.Category == "Microsoft.EntityFrameworkCore.Database.Command");
-        foreach (var registro in registros)
+        foreach (var registro in registros.Where(r => r.Category != CategoriaDoEmailDeDesenvolvimento))
         {
             var texto = TextoCompleto(registro);
             foreach (var segredo in new[] { nome, email, senha, senhaErrada })
@@ -39,6 +39,12 @@ public class PoliticaDeLogsTests(PoliticaDeLogsTests.ApiComTodosOsLogs api) : IC
             }
         }
     }
+
+    /// <summary>
+    /// O adaptador de e-mail de desenvolvimento escreve as mensagens no console de propósito (para
+    /// mostrar o link); a Api se recusa a subir com ele em produção, então fica fora da política.
+    /// </summary>
+    private const string CategoriaDoEmailDeDesenvolvimento = "JobTracker.Infrastructure.Email.EmailEmMemoria";
 
     /// <summary>Mensagem, valores estruturados, escopos e exceção do registro.</summary>
     private static string TextoCompleto(FakeLogRecord registro) =>

@@ -16,6 +16,10 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testes");
+        builder.UseSetting("App:Url", "https://localhost");
+
+        // Nenhum e-mail real nos testes: as mensagens ficam em memória para serem lidas.
+        builder.UseSetting("Email:Provedor", "EmMemoria");
         builder.UseWebRoot(_wwwroot);
     }
 

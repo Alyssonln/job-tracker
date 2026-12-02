@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using JobTracker.Application.Abstractions;
+using Microsoft.Extensions.Logging;
 
 namespace JobTracker.Application.Conta;
 
@@ -39,8 +40,34 @@ internal sealed class CadastrarContaValidator : IValidator<CadastrarConta>
     }
 }
 
-internal sealed class CadastrarContaHandler(IContaService contas) : ICommandHandler<CadastrarConta, ResultadoDoCadastro>
+internal sealed partial class CadastrarContaHandler(
+    IContaService contas,
+    EnvioDaConfirmacaoDeEmail confirmacao,
+    ILogger<CadastrarContaHandler> logger)
+    : ICommandHandler<CadastrarConta, ResultadoDoCadastro>
 {
-    public Task<ResultadoDoCadastro> HandleAsync(CadastrarConta command, CancellationToken cancellationToken) =>
-        contas.CadastrarEEntrarAsync(command.Nome.Trim(), command.Email.Trim(), command.Senha, cancellationToken);
+    public async Task<ResultadoDoCadastro> HandleAsync(CadastrarConta command, CancellationToken cancellationToken)
+    {
+        var usuarioId = await contas.CadastrarEEntrarAsync(command.Nome.Trim(), command.Email.Trim(), command.Senha, cancellationToken);
+        if (usuarioId is null)
+        {
+            return ResultadoDoCadastro.EmailJaCadastrado;
+        }
+
+        try
+        {
+            await confirmacao.EnviarAsync(usuarioId.Value, cancellationToken);
+        }
+        catch (Exception erro) when (erro is not OperationCanceledException)
+        {
+            // A conta já existe e a sessão já foi aberta: a confirmação é opcional e pode ser
+            // reenviada pelo aviso no app, então uma falha no e-mail não desfaz o cadastro.
+            LogFalhaAoEnviarConfirmacao(logger, erro, usuarioId.Value);
+        }
+
+        return ResultadoDoCadastro.Cadastrada;
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Falha ao enviar o e-mail de confirmação da conta {UsuarioId}")]
+    private static partial void LogFalhaAoEnviarConfirmacao(ILogger logger, Exception erro, Guid usuarioId);
 }
