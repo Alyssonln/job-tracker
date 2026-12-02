@@ -5,17 +5,19 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace JobTracker.Api;
 
-/// <summary>Limita, por IP, as tentativas nos endpoints sensíveis (cadastro e login).</summary>
+/// <summary>Limita, por IP, as chamadas aos endpoints sensíveis ou que gastam recursos.</summary>
 internal static class LimiteDeRequisicoes
 {
-    /// <summary>Política aplicada com [EnableRateLimiting] nos endpoints de acesso à conta.</summary>
+    /// <summary>Política dos endpoints de acesso à conta (cadastro e login somados).</summary>
     public const string Conta = "conta";
 
-    public sealed class ContaOptions
-    {
-        public const string Secao = "LimiteDeRequisicoes:Conta";
+    /// <summary>Política do endpoint que acorda o banco (cada chamada consome a cota do banco).</summary>
+    public const string AcordarBanco = "acordar-banco";
 
-        /// <summary>Tentativas permitidas por IP em cada janela (cadastro e login somados).</summary>
+    /// <summary>Limite de uma política, lido de LimiteDeRequisicoes:{Politica}.</summary>
+    public sealed class Limite
+    {
+        /// <summary>Chamadas permitidas por IP em cada janela.</summary>
         public int Tentativas { get; set; } = 10;
 
         public int JanelaEmSegundos { get; set; } = 60;
@@ -23,19 +25,11 @@ internal static class LimiteDeRequisicoes
 
     public static IServiceCollection AddLimiteDeRequisicoes(this IServiceCollection services, IConfiguration configuration)
     {
-        var conta = configuration.GetSection(ContaOptions.Secao).Get<ContaOptions>() ?? new ContaOptions();
-
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(Conta, context => RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
-                factory: _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = conta.Tentativas,
-                    Window = TimeSpan.FromSeconds(conta.JanelaEmSegundos),
-                    QueueLimit = 0,
-                }));
+            options.AddPorIp(Conta, LerLimite(configuration, "Conta"));
+            options.AddPorIp(AcordarBanco, LerLimite(configuration, "AcordarBanco"));
 
             options.OnRejected = async (context, cancellationToken) =>
             {
@@ -61,4 +55,17 @@ internal static class LimiteDeRequisicoes
 
         return services;
     }
+
+    private static Limite LerLimite(IConfiguration configuration, string politica) =>
+        configuration.GetSection($"LimiteDeRequisicoes:{politica}").Get<Limite>() ?? new Limite();
+
+    private static void AddPorIp(this RateLimiterOptions options, string politica, Limite limite) =>
+        options.AddPolicy(politica, context => RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = limite.Tentativas,
+                Window = TimeSpan.FromSeconds(limite.JanelaEmSegundos),
+                QueueLimit = 0,
+            }));
 }

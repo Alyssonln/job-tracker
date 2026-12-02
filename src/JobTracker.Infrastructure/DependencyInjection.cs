@@ -2,6 +2,7 @@ using Azure.Communication.Email;
 using Azure.Identity;
 using JobTracker.Application.Conta;
 using JobTracker.Application.Email;
+using JobTracker.Application.Sistema;
 using JobTracker.Infrastructure.Email;
 using JobTracker.Infrastructure.Identidade;
 using JobTracker.Infrastructure.Persistencia;
@@ -18,13 +19,22 @@ public static class DependencyInjection
 {
     public const string ConnectionStringName = "JobTracker";
 
+    private const int MaximoDeRetentativasDoBanco = 7;
+    private static readonly TimeSpan EsperaMaximaEntreRetentativas = TimeSpan.FromSeconds(30);
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();
 
+        // O banco do plano gratuito pausa sem uso e leva cerca de um minuto para retomar (erro 40613).
+        // Falhas transitórias são retentadas com espera exponencial limitada a 30 s:
+        // 0 + 1 + 3 + 7 + 15 + 30 + 30 s ≈ 86 s de espera em 7 retentativas.
+        var maximoDeRetentativas = configuration.GetValue("Banco:MaximoDeRetentativas", MaximoDeRetentativasDoBanco);
         services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString(ConnectionStringName)));
+            options.UseSqlServer(
+                configuration.GetConnectionString(ConnectionStringName),
+                sql => sql.EnableRetryOnFailure(maximoDeRetentativas, EsperaMaximaEntreRetentativas, errorNumbersToAdd: null)));
 
         services
             .AddIdentity<Usuario, IdentityRole<Guid>>(options =>
@@ -57,6 +67,7 @@ public static class DependencyInjection
             options.TokenLifespan = RegrasDaConta.ValidadeDosLinksPorEmail);
 
         services.AddScoped<IContaService, ContaService>();
+        services.AddScoped<IDisponibilidadeDoBanco, DisponibilidadeDoBanco>();
         services.AddEnvioDeEmail(configuration, environment);
 
         return services;
