@@ -3,6 +3,8 @@ import { LayoutDoApp } from '@/layout/LayoutDoApp'
 import { PaginaCadastrar } from '@/paginas/acesso/PaginaCadastrar'
 import { PaginaConfirmarEmail } from '@/paginas/acesso/PaginaConfirmarEmail'
 import { PaginaEntrar } from '@/paginas/acesso/PaginaEntrar'
+import { PaginaEsqueciMinhaSenha } from '@/paginas/acesso/PaginaEsqueciMinhaSenha'
+import { PaginaRedefinirSenha } from '@/paginas/acesso/PaginaRedefinirSenha'
 import { PaginaNaoEncontrada } from '@/paginas/PaginaNaoEncontrada'
 import {
   PaginaCandidaturas,
@@ -23,6 +25,8 @@ export function App() {
       <Route path="entrar" element={<PaginaEntrar />} />
       <Route path="cadastrar" element={<PaginaCadastrar />} />
       <Route path="confirmar-email" element={<PaginaConfirmarEmail />} />
+      <Route path="esqueci-minha-senha" element={<PaginaEsqueciMinhaSenha />} />
+      <Route path="redefinir-senha" element={<PaginaRedefinirSenha />} />
       <Route path="termos-de-uso" element={<PaginaTermosDeUso />} />
       <Route path="politica-de-privacidade" element={<PaginaPoliticaDePrivacidade />} />
 
