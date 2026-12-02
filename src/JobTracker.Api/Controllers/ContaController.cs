@@ -68,16 +68,56 @@ public sealed class ContaController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Aberto sem sessão: o link do e-mail pode ser aberto em qualquer navegador.</summary>
+    [HttpPost("confirmar-email")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ConfirmarEmail(
+        ConfirmarEmailRequest request,
+        [FromServices] ICommandHandler<ConfirmarEmail, ResultadoDaConfirmacao> handler,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await handler.HandleAsync(new ConfirmarEmail(request.Usuario, request.Token), cancellationToken);
+        return resultado switch
+        {
+            ResultadoDaConfirmacao.Confirmado => NoContent(),
+            ResultadoDaConfirmacao.LinkInvalido => Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Este link de confirmação expirou ou não é mais válido.",
+                detail: "Peça um novo link em \"Reenviar confirmação\"."),
+            _ => throw new InvalidOperationException($"Resultado de confirmação desconhecido: {resultado}"),
+        };
+    }
+
+    [HttpPost("reenviar-confirmacao")]
+    public async Task<IActionResult> ReenviarConfirmacao(
+        [FromServices] ICommandHandler<ReenviarConfirmacaoDeEmail, ResultadoDoReenvio> handler,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await handler.HandleAsync(new ReenviarConfirmacaoDeEmail(), cancellationToken);
+        return resultado switch
+        {
+            ResultadoDoReenvio.Enviado => NoContent(),
+            ResultadoDoReenvio.JaConfirmado => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Seu e-mail já está confirmado."),
+            _ => throw new InvalidOperationException($"Resultado de reenvio desconhecido: {resultado}"),
+        };
+    }
+
     [HttpGet]
-    public async Task<ActionResult<ContaAtual>> ObterContaAtual(
+    public async Task<ActionResult<ContaAtualResponse>> ObterContaAtual(
         [FromServices] IQueryHandler<ObterContaAtual, ContaAtual?> handler,
         CancellationToken cancellationToken)
     {
         var conta = await handler.HandleAsync(new ObterContaAtual(), cancellationToken);
-        return conta is null ? Unauthorized() : conta;
+        return conta is null ? Unauthorized() : new ContaAtualResponse(conta.Nome, conta.Email, conta.EmailConfirmado);
     }
 
     public sealed record CadastrarContaRequest(string Nome, string Email, string Senha);
 
     public sealed record EntrarRequest(string Email, string Senha);
+
+    public sealed record ConfirmarEmailRequest(string Usuario, string Token);
+
+    public sealed record ContaAtualResponse(string Nome, string Email, bool EmailConfirmado);
 }

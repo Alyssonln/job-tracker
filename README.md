@@ -12,7 +12,7 @@ Rastreador de candidaturas com plano de desenvolvimento de carreira. Domínio de
 | `src/JobTracker.Api` | Controllers HTTP; serve também o SPA compilado em `wwwroot` |
 | `src/JobTracker.Web` | SPA React + TypeScript (Vite) |
 | `tests/` | Testes do Domain (unitários) e da Api (integração) |
-| `produto.json` | Configuração central do produto (nome exibido) |
+| `produto.json` | Configuração central do produto (nome exibido na interface e nos e-mails) |
 
 ## Pré-requisitos
 
@@ -51,7 +51,20 @@ npm --prefix src/JobTracker.Web run dev
 
 O Vite abre em http://localhost:5173 e encaminha `/api` para a Api.
 
+**E-mails de conta**: em desenvolvimento nenhum e-mail é enviado. O adaptador em memória (`Email:Provedor = EmMemoria`) escreve cada mensagem, com o link de confirmação, no log do console da Api. Os links usam o endereço de `App:Url` (`https://localhost:7286` em desenvolvimento).
+
 **Simular o servidor acordando**: com o app aberto e uma sessão ativa, pare o banco (`docker compose stop`) e recarregue a página. Depois de 3 segundos aparece "Acordando o servidor…" e o app tenta de novo sozinho por até cerca de 90 segundos; suba o banco (`docker compose up -d`) para vê-lo concluir, ou espere o prazo para ver "Tentar de novo".
+
+## Configuração de produção
+
+| Chave | Valor |
+|---|---|
+| `App:Url` | Endereço HTTPS público do app, base dos links enviados por e-mail (nunca derivado da requisição) |
+| `Email:Provedor` | `AzureCommunicationServices` (padrão em `appsettings.json`) |
+| `Email:Endpoint` | Endpoint do recurso Azure Communication Services; autenticação pela Managed Identity do App Service |
+| `Email:Remetente` | Endereço remetente do domínio de e-mail gerenciado pelo Azure |
+
+A Api não sobe se alguma delas faltar.
 
 ## Testes e verificações
 

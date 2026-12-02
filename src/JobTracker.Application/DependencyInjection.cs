@@ -1,5 +1,6 @@
 using System.Reflection;
 using JobTracker.Application.Abstractions;
+using JobTracker.Application.Conta;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace JobTracker.Application;
@@ -14,6 +15,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
+        services.AddScoped<EnvioDaConfirmacaoDeEmail>();
 
         // O último decorator registrado é o mais externo: logging envolve a validação.
         services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationCommandHandlerDecorator<,>));
