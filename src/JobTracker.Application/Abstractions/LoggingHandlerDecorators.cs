@@ -9,31 +9,31 @@ namespace JobTracker.Application.Abstractions;
 /// </summary>
 internal static partial class HandlerLog
 {
-    [LoggerMessage(Level = LogLevel.Debug, Message = "Caso de uso {CasoDeUso} concluído em {DuracaoMs} ms")]
-    public static partial void Concluido(ILogger logger, string casoDeUso, long duracaoMs);
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Caso de uso {UseCase} concluído em {ElapsedMs} ms")]
+    public static partial void Completed(ILogger logger, string useCase, long elapsedMs);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Caso de uso {CasoDeUso} falhou após {DuracaoMs} ms")]
-    public static partial void Falhou(ILogger logger, Exception exception, string casoDeUso, long duracaoMs);
+    [LoggerMessage(Level = LogLevel.Error, Message = "Caso de uso {UseCase} falhou após {ElapsedMs} ms")]
+    public static partial void Failed(ILogger logger, Exception exception, string useCase, long elapsedMs);
 
-    public static async Task<TResult> MedirAsync<TResult>(ILogger logger, string casoDeUso, Func<Task<TResult>> executar)
+    public static async Task<TResult> MeasureAsync<TResult>(ILogger logger, string useCase, Func<Task<TResult>> execute)
     {
-        var inicio = Stopwatch.GetTimestamp();
+        var start = Stopwatch.GetTimestamp();
         try
         {
-            var resultado = await executar();
-            var duracaoMs = DuracaoMs(inicio);
-            Concluido(logger, casoDeUso, duracaoMs);
-            return resultado;
+            var result = await execute();
+            var elapsedMs = ElapsedMs(start);
+            Completed(logger, useCase, elapsedMs);
+            return result;
         }
         catch (Exception ex)
         {
-            var duracaoMs = DuracaoMs(inicio);
-            Falhou(logger, ex, casoDeUso, duracaoMs);
+            var elapsedMs = ElapsedMs(start);
+            Failed(logger, ex, useCase, elapsedMs);
             throw;
         }
     }
 
-    private static long DuracaoMs(long inicio) => (long)Stopwatch.GetElapsedTime(inicio).TotalMilliseconds;
+    private static long ElapsedMs(long start) => (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 }
 
 internal sealed class LoggingCommandHandlerDecorator<TCommand, TResult>(
@@ -41,7 +41,7 @@ internal sealed class LoggingCommandHandlerDecorator<TCommand, TResult>(
     ILogger<ICommandHandler<TCommand, TResult>> logger) : ICommandHandler<TCommand, TResult>
 {
     public Task<TResult> HandleAsync(TCommand command, CancellationToken cancellationToken) =>
-        HandlerLog.MedirAsync(logger, typeof(TCommand).Name, () => inner.HandleAsync(command, cancellationToken));
+        HandlerLog.MeasureAsync(logger, typeof(TCommand).Name, () => inner.HandleAsync(command, cancellationToken));
 }
 
 internal sealed class LoggingQueryHandlerDecorator<TQuery, TResult>(
@@ -49,5 +49,5 @@ internal sealed class LoggingQueryHandlerDecorator<TQuery, TResult>(
     ILogger<IQueryHandler<TQuery, TResult>> logger) : IQueryHandler<TQuery, TResult>
 {
     public Task<TResult> HandleAsync(TQuery query, CancellationToken cancellationToken) =>
-        HandlerLog.MedirAsync(logger, typeof(TQuery).Name, () => inner.HandleAsync(query, cancellationToken));
+        HandlerLog.MeasureAsync(logger, typeof(TQuery).Name, () => inner.HandleAsync(query, cancellationToken));
 }

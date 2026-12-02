@@ -25,10 +25,10 @@ Rastreador de candidaturas com plano de desenvolvimento de carreira. Domínio de
 **Api servindo o SPA na mesma origem** (compila o SPA para `wwwroot` e sobe em http://localhost:5146):
 
 ```powershell
-dotnet run --project src/JobTracker.Api --launch-profile http -p:CompilarSpa=true
+dotnet run --project src/JobTracker.Api --launch-profile http -p:BuildSpa=true
 ```
 
-**Desenvolvimento do SPA com recarga automática**: com a Api rodando (comando acima, ou sem `-p:CompilarSpa=true`), em outro terminal:
+**Desenvolvimento do SPA com recarga automática**: com a Api rodando (comando acima, ou sem `-p:BuildSpa=true`), em outro terminal:
 
 ```powershell
 npm --prefix src/JobTracker.Web run dev

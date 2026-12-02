@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { produto } from '@/config/produto'
 import { PaginaInicial } from './PaginaInicial'
 
 function renderizar() {
@@ -19,7 +20,7 @@ describe('PaginaInicial', () => {
 
     renderizar()
 
-    expect(screen.getByRole('heading', { name: 'JobTracker' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: produto.nome })).toBeInTheDocument()
     expect(await screen.findByText('Servidor no ar.')).toBeInTheDocument()
     expect(fetchFalso).toHaveBeenCalledWith('/api/sistema/status', expect.anything())
   })

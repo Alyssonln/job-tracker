@@ -41,7 +41,7 @@ public static class DependencyInjection
     /// Envolve cada handler fechado já registrado de <paramref name="openInterface"/> com
     /// <paramref name="openDecorator"/>, que recebe o handler original pelo construtor.
     /// </summary>
-    public static IServiceCollection Decorate(this IServiceCollection services, Type openInterface, Type openDecorator)
+    internal static IServiceCollection Decorate(this IServiceCollection services, Type openInterface, Type openDecorator)
     {
         for (var i = 0; i < services.Count; i++)
         {

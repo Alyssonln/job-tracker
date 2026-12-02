@@ -1,13 +1,25 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
 const raizDoRepositorio = fileURLToPath(new URL('../..', import.meta.url))
+const produto = JSON.parse(readFileSync(new URL('../../produto.json', import.meta.url), 'utf-8')) as {
+  nome: string
+}
+
+/** Troca %NOME_DO_PRODUTO% no index.html pelo nome da configuração central. */
+function nomeDoProdutoNoHtml(): Plugin {
+  return {
+    name: 'nome-do-produto-no-html',
+    transformIndexHtml: (html) => html.replaceAll('%NOME_DO_PRODUTO%', produto.nome),
+  }
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), nomeDoProdutoNoHtml()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
