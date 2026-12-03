@@ -53,6 +53,8 @@ O Vite abre em http://localhost:5173 e encaminha `/api` para a Api.
 
 **E-mails de conta**: em desenvolvimento nenhum e-mail é enviado. O adaptador em memória (`Email:Provedor = EmMemoria`) escreve cada mensagem, com o link (confirmação de e-mail, redefinição de senha), no log do console da Api. Os links usam o endereço de `App:Url` (`https://localhost:7286` em desenvolvimento).
 
+**Simular o servidor acordando**: com o app aberto e uma sessão ativa, pare o banco (`docker compose stop`) e recarregue a página. Depois de 3 segundos aparece "Acordando o servidor…" e o app tenta de novo sozinho por até cerca de 90 segundos; suba o banco (`docker compose up -d`) para vê-lo concluir, ou espere o prazo para ver "Tentar de novo".
+
 ## Configuração de produção
 
 | Chave | Valor |
