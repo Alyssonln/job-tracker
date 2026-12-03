@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.ico binary
+# Scripts bash precisam de LF, mesmo com core.autocrlf no Windows.
+*.sh text eol=lf

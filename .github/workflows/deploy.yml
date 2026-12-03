@@ -1,0 +1,105 @@
+name: Deploy
+
+# Publica no Azure a cada push na main que passou no CI, ou por disparo manual. Ordem: compila o
+# SPA e a Api, gera e executa o migration bundle e só então faz o zip deploy. Qualquer falha antes
+# do zip deploy mantém a versão anterior no ar; o app nunca roda migrations na inicialização.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # login no Azure por OIDC, sem segredo
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publicar no App Service
+    # Automático só depois do primeiro provisionamento (variável DEPLOY_ATIVO, ligada pelo
+    # scripts/configurar-azure.sh); o disparo manual vale sempre.
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (vars.DEPLOY_ATIVO == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: https://${{ vars.AZURE_NOME_DO_APP }}.azurewebsites.net
+    env:
+      SERVIDOR_DO_BANCO: ${{ vars.AZURE_NOME_DO_APP }}-sql
+      NOME_DO_BANCO: jobtracker
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # No workflow_run, publica exatamente o commit que passou no CI.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/JobTracker.Web/package-lock.json
+
+      # O SPA vai para src/JobTracker.Api/wwwroot antes do publish, para entrar no pacote.
+      - name: Compilar o SPA
+        working-directory: src/JobTracker.Web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publicar a Api
+        run: dotnet publish src/JobTracker.Api -c Release -o publicacao
+
+      - name: Gerar o migration bundle
+        run: |
+          dotnet tool restore
+          dotnet ef migrations bundle --project src/JobTracker.Infrastructure --startup-project src/JobTracker.Api \
+            --configuration Release --output efbundle --force
+
+      - name: Empacotar
+        run: cd publicacao && zip -qr ../app.zip .
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Liberar o IP do runner no banco (temporário)
+        run: |
+          ip=$(curl -fsS https://api.ipify.org)
+          az sql server firewall-rule create --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --server "$SERVIDOR_DO_BANCO" --name "github-${{ github.run_id }}" \
+            --start-ip-address "$ip" --end-ip-address "$ip" --output none
+
+      # A identidade do GitHub é a administradora do banco (Entra ID), autenticada pelo Azure CLI.
+      # O tempo de conexão cobre a retomada do banco pausado.
+      - name: Aplicar migrations
+        run: |
+          ./efbundle --connection "Server=tcp:${SERVIDOR_DO_BANCO}.database.windows.net,1433;Database=${NOME_DO_BANCO};Authentication=Active Directory Default;Encrypt=True;Connect Timeout=120"
+
+      - name: Remover a liberação do IP do runner
+        if: always()
+        run: |
+          az sql server firewall-rule delete --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --server "$SERVIDOR_DO_BANCO" --name "github-${{ github.run_id }}" --output none || true
+
+      - name: Zip deploy
+        run: |
+          az webapp deploy --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --name "${{ vars.AZURE_NOME_DO_APP }}" \
+            --src-path app.zip --type zip --output none
+
+      # Só o status, que não toca no banco: o primeiro acesso pode esperar o app acordar.
+      - name: Conferir que o app está no ar
+        run: |
+          curl -fsS --retry 10 --retry-delay 15 --retry-all-errors --max-time 120 \
+            "https://${{ vars.AZURE_NOME_DO_APP }}.azurewebsites.net/api/sistema/status"
