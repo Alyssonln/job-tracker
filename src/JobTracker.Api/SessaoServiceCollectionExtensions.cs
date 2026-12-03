@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 
 namespace JobTracker.Api;
 
@@ -22,12 +23,15 @@ internal static class SessaoServiceCollectionExtensions
             options.SlidingExpiration = true;
 
             // A API nunca redireciona para uma página de login: responde 401/403 e o SPA decide.
-            options.Events = new CookieAuthenticationEvents
-            {
-                OnRedirectToLogin = context => EscreverProblemaAsync(context.HttpContext, StatusCodes.Status401Unauthorized),
-                OnRedirectToAccessDenied = context => EscreverProblemaAsync(context.HttpContext, StatusCodes.Status403Forbidden),
-            };
+            // Só troca os redirecionamentos: os demais eventos do Identity continuam, entre eles a
+            // validação do carimbo de segurança (OnValidatePrincipal), que encerra sessões antigas.
+            options.Events.OnRedirectToLogin = context => EscreverProblemaAsync(context.HttpContext, StatusCodes.Status401Unauthorized);
+            options.Events.OnRedirectToAccessDenied = context => EscreverProblemaAsync(context.HttpContext, StatusCodes.Status403Forbidden);
         });
+
+        // Sessões de outros navegadores deixam de valer em até 1 minuto depois de uma troca de senha
+        // (o carimbo de segurança da conta muda e é conferido a cada intervalo).
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 
         services.AddAntiforgery(options =>
         {

@@ -28,6 +28,22 @@ public class LimiteDeTentativasTests(LimiteDeTentativasTests.ApiComLimiteBaixo a
     }
 
     [Fact]
+    public async Task Excesso_de_pedidos_de_recuperacao_de_senha_pelo_mesmo_ip_responde_429()
+    {
+        using var cliente = api.CriarCliente();
+        cliente.Http.DefaultRequestHeaders.Add("X-Forwarded-For", "203.0.113.30");
+        for (var tentativa = 1; tentativa <= ApiComLimiteBaixo.Limite; tentativa++)
+        {
+            (await cliente.SolicitarRecuperacaoDeSenhaAsync(EmailUnico())).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        }
+
+        var excesso = await cliente.SolicitarRecuperacaoDeSenhaAsync(EmailUnico());
+
+        excesso.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await LerProblemaAsync(excesso)).Title.ShouldBe("Muitas tentativas em pouco tempo.");
+    }
+
+    [Fact]
     public async Task Limite_vale_por_ip_de_origem_informado_pelo_proxy_do_app_service()
     {
         // Em produção a Api fica atrás do proxy do App Service, que informa o IP de origem em X-Forwarded-For.

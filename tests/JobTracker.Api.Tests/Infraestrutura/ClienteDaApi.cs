@@ -36,6 +36,12 @@ public sealed class ClienteDaApi(HttpClient http) : IDisposable
     public Task<HttpResponseMessage> ReenviarConfirmacaoAsync() =>
         EnviarERenovarTokenAsync("/api/conta/reenviar-confirmacao", new { });
 
+    public Task<HttpResponseMessage> SolicitarRecuperacaoDeSenhaAsync(string email) =>
+        EnviarERenovarTokenAsync("/api/conta/recuperar-senha", new { email });
+
+    public Task<HttpResponseMessage> RedefinirSenhaAsync(string usuario, string token, string novaSenha) =>
+        EnviarERenovarTokenAsync("/api/conta/redefinir-senha", new { usuario, token, novaSenha });
+
     public Task<HttpResponseMessage> ObterContaAtualAsync() => http.GetAsync("/api/conta", Cancelamento);
 
     public void Dispose() => http.Dispose();

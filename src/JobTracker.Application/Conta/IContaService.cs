@@ -17,10 +17,22 @@ public interface IContaService
     Task<ContaAtual?> ObterContaAtualAsync(CancellationToken cancellationToken);
 
     /// <summary>Gera um token de confirmação do e-mail da conta, válido por <see cref="RegrasDaConta.ValidadeDosLinksPorEmail"/>.</summary>
-    Task<ConfirmacaoDeEmailPendente> GerarConfirmacaoDeEmailAsync(Guid usuarioId, CancellationToken cancellationToken);
+    Task<LinkPorEmailPendente> GerarConfirmacaoDeEmailAsync(Guid usuarioId, CancellationToken cancellationToken);
 
     /// <summary>Marca o e-mail como confirmado; false se a conta não existe ou o token é inválido ou expirou.</summary>
     Task<bool> ConfirmarEmailAsync(Guid usuarioId, string token, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Gera um token de redefinição de senha, válido por <see cref="RegrasDaConta.ValidadeDosLinksPorEmail"/>
+    /// e de uso único. Null se não houver conta com este e-mail ou se o e-mail não estiver confirmado.
+    /// </summary>
+    Task<LinkPorEmailPendente?> GerarRecuperacaoDeSenhaAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Troca a senha, desbloqueia o login, encerra as outras sessões e abre a sessão neste navegador.
+    /// False se a conta não existe ou o token é inválido, expirou ou já foi usado.
+    /// </summary>
+    Task<bool> RedefinirSenhaEEntrarAsync(Guid usuarioId, string token, string novaSenha, CancellationToken cancellationToken);
 }
 
 public enum ResultadoDoCadastro
@@ -38,4 +50,5 @@ public enum ResultadoDoLogin
 
 public sealed record ContaAtual(Guid Id, string Nome, string Email, bool EmailConfirmado);
 
-public sealed record ConfirmacaoDeEmailPendente(Guid UsuarioId, string Nome, string Email, string Token);
+/// <summary>Dados para montar um link enviado ao e-mail da conta (confirmação, recuperação de senha).</summary>
+public sealed record LinkPorEmailPendente(Guid UsuarioId, string Nome, string Email, string Token);

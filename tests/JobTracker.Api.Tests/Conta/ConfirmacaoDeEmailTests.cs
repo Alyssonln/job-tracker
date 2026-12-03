@@ -27,7 +27,7 @@ public class ConfirmacaoDeEmailTests(ApiComBancoFactory api) : IClassFixture<Api
         using var cliente = api.CriarCliente();
         var email = EmailUnico();
         (await cliente.CadastrarAsync("Ana", email, "senha longa e facil")).StatusCode.ShouldBe(HttpStatusCode.Created);
-        var (usuario, token) = LerLinkDeConfirmacao(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
+        var (usuario, token) = LerUsuarioETokenDoLink(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
 
         using var outroNavegador = api.CriarCliente();
         var confirmacao = await outroNavegador.ConfirmarEmailAsync(usuario, token);
@@ -42,7 +42,7 @@ public class ConfirmacaoDeEmailTests(ApiComBancoFactory api) : IClassFixture<Api
         using var cliente = api.CriarCliente();
         var email = EmailUnico();
         (await cliente.CadastrarAsync("Ana", email, "senha longa e facil")).StatusCode.ShouldBe(HttpStatusCode.Created);
-        var (usuario, token) = LerLinkDeConfirmacao(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
+        var (usuario, token) = LerUsuarioETokenDoLink(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
 
         api.Relogio.Advance(TimeSpan.FromHours(1) + TimeSpan.FromSeconds(1));
         var confirmacao = await cliente.ConfirmarEmailAsync(usuario, token);
@@ -67,7 +67,7 @@ public class ConfirmacaoDeEmailTests(ApiComBancoFactory api) : IClassFixture<Api
         reenvio.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         var mensagens = api.Emails.MensagensPara(email);
         mensagens.Count.ShouldBe(2);
-        var (usuario, token) = LerLinkDeConfirmacao(LinkDeConfirmacao(mensagens[^1]));
+        var (usuario, token) = LerUsuarioETokenDoLink(LinkDeConfirmacao(mensagens[^1]));
         (await cliente.ConfirmarEmailAsync(usuario, token)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await LerContaAsync(cliente)).EmailConfirmado.ShouldBeTrue();
     }
@@ -78,7 +78,7 @@ public class ConfirmacaoDeEmailTests(ApiComBancoFactory api) : IClassFixture<Api
         using var cliente = api.CriarCliente();
         var email = EmailUnico();
         (await cliente.CadastrarAsync("Ana", email, "senha longa e facil")).StatusCode.ShouldBe(HttpStatusCode.Created);
-        var (usuario, token) = LerLinkDeConfirmacao(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
+        var (usuario, token) = LerUsuarioETokenDoLink(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
         (await cliente.ConfirmarEmailAsync(usuario, token)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         var reenvio = await cliente.ReenviarConfirmacaoAsync();
@@ -110,7 +110,7 @@ public class ConfirmacaoDeEmailTests(ApiComBancoFactory api) : IClassFixture<Api
         using var cliente = api.CriarCliente();
         var email = EmailUnico();
         (await cliente.CadastrarAsync("Ana", email, "senha longa e facil")).StatusCode.ShouldBe(HttpStatusCode.Created);
-        var (usuario, token) = LerLinkDeConfirmacao(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
+        var (usuario, token) = LerUsuarioETokenDoLink(LinkDeConfirmacao(api.Emails.MensagensPara(email).Single()));
 
         var confirmacao = await cliente.ConfirmarEmailAsync(usuarioTrocado ?? usuario, tokenTrocado ?? token);
 

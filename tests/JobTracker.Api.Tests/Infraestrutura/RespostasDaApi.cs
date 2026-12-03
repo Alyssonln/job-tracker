@@ -28,18 +28,23 @@ public static class RespostasDaApi
     }
 
     /// <summary>O link de confirmação contido no texto do e-mail.</summary>
-    public static Uri LinkDeConfirmacao(MensagemDeEmail mensagem)
-    {
-        var link = Regex.Match(mensagem.Texto, @"https://\S+/confirmar-email\?\S+");
-        link.Success.ShouldBeTrue($"O e-mail não tem link de confirmação:{Environment.NewLine}{mensagem.Texto}");
-        return new Uri(link.Value);
-    }
+    public static Uri LinkDeConfirmacao(MensagemDeEmail mensagem) => LinkDoEmail(mensagem, "confirmar-email");
+
+    /// <summary>O link de redefinição de senha contido no texto do e-mail.</summary>
+    public static Uri LinkDeRedefinicaoDeSenha(MensagemDeEmail mensagem) => LinkDoEmail(mensagem, "redefinir-senha");
 
     /// <summary>Usuário e token do link, como o SPA os lê da barra de endereço.</summary>
-    public static (string Usuario, string Token) LerLinkDeConfirmacao(Uri link)
+    public static (string Usuario, string Token) LerUsuarioETokenDoLink(Uri link)
     {
         var parametros = QueryHelpers.ParseQuery(link.Query);
         return (parametros["usuario"].ToString(), parametros["token"].ToString());
+    }
+
+    private static Uri LinkDoEmail(MensagemDeEmail mensagem, string rota)
+    {
+        var link = Regex.Match(mensagem.Texto, $@"https://\S+/{rota}\?\S+");
+        link.Success.ShouldBeTrue($"O e-mail não tem link para {rota}:{Environment.NewLine}{mensagem.Texto}");
+        return new Uri(link.Value);
     }
 
     public static async Task DeveSerErroDeValidacao(HttpResponseMessage resposta, string campo, string mensagem)

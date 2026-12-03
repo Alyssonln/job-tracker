@@ -16,6 +16,7 @@ public static class DependencyInjection
     {
         services.AddHandlersFrom(typeof(DependencyInjection).Assembly);
         services.AddScoped<EnvioDaConfirmacaoDeEmail>();
+        services.AddScoped<EnvioDaRecuperacaoDeSenha>();
 
         // O último decorator registrado é o mais externo: logging envolve a validação.
         services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationCommandHandlerDecorator<,>));

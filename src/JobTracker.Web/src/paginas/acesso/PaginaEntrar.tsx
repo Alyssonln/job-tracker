@@ -46,6 +46,9 @@ export function PaginaEntrar() {
       )}
       <Campo nome="email" rotulo="E-mail" tipo="email" autoComplete="email" />
       <Campo nome="senha" rotulo="Senha" tipo="password" autoComplete="current-password" />
+      <Link className="-mt-2 self-end text-sm underline" to="/esqueci-minha-senha">
+        Esqueci minha senha
+      </Link>
       <Button type="submit" disabled={entrar.isPending}>
         {entrar.isPending ? 'Entrando…' : 'Entrar'}
       </Button>

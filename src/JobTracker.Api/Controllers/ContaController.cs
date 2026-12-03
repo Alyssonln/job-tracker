@@ -104,6 +104,40 @@ public sealed class ContaController : ControllerBase
         };
     }
 
+    /// <summary>Sempre 204, exista ou não uma conta confirmada com o e-mail.</summary>
+    [HttpPost("recuperar-senha")]
+    [AllowAnonymous]
+    [EnableRateLimiting(LimiteDeRequisicoes.Conta)]
+    public async Task<IActionResult> RecuperarSenha(
+        RecuperarSenhaRequest request,
+        [FromServices] ICommandHandler<SolicitarRecuperacaoDeSenha, Unit> handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.HandleAsync(new SolicitarRecuperacaoDeSenha(request.Email), cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>Aberto sem sessão: o link do e-mail pode ser aberto em qualquer navegador; ao redefinir, entra.</summary>
+    [HttpPost("redefinir-senha")]
+    [AllowAnonymous]
+    [EnableRateLimiting(LimiteDeRequisicoes.Conta)]
+    public async Task<IActionResult> RedefinirSenha(
+        RedefinirSenhaRequest request,
+        [FromServices] ICommandHandler<RedefinirSenha, ResultadoDaRedefinicao> handler,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await handler.HandleAsync(new RedefinirSenha(request.Usuario, request.Token, request.NovaSenha), cancellationToken);
+        return resultado switch
+        {
+            ResultadoDaRedefinicao.Redefinida => NoContent(),
+            ResultadoDaRedefinicao.LinkInvalido => Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Este link de redefinição expirou ou já foi usado.",
+                detail: "Peça um novo link em \"Esqueci minha senha\"."),
+            _ => throw new InvalidOperationException($"Resultado de redefinição desconhecido: {resultado}"),
+        };
+    }
+
     [HttpGet]
     public async Task<ActionResult<ContaAtualResponse>> ObterContaAtual(
         [FromServices] IQueryHandler<ObterContaAtual, ContaAtual?> handler,
@@ -118,6 +152,10 @@ public sealed class ContaController : ControllerBase
     public sealed record EntrarRequest(string Email, string Senha);
 
     public sealed record ConfirmarEmailRequest(string Usuario, string Token);
+
+    public sealed record RecuperarSenhaRequest(string Email);
+
+    public sealed record RedefinirSenhaRequest(string Usuario, string Token, string NovaSenha);
 
     public sealed record ContaAtualResponse(string Nome, string Email, bool EmailConfirmado);
 }
