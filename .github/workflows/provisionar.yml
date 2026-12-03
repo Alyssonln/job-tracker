@@ -1,0 +1,98 @@
+name: Provisionar infraestrutura
+
+# Aplica infra/main.bicep no grupo de recursos e dá à identidade do app acesso ao banco.
+# Disparo manual; reaplicar não muda nada. Pré-requisitos no README ("Deploy no Azure").
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # login no Azure por OIDC, sem segredo
+  contents: read
+
+concurrency:
+  group: infraestrutura
+  cancel-in-progress: false
+
+jobs:
+  provisionar:
+    name: Bicep e acesso ao banco
+    runs-on: ubuntu-latest
+    # Mesmo ambiente do deploy: uma só credencial federada (OIDC) no Azure.
+    environment: producao
+    env:
+      AZURE_REGIAO: ${{ vars.AZURE_REGIAO }}
+      AZURE_NOME_DO_APP: ${{ vars.AZURE_NOME_DO_APP }}
+      EMAIL_DOS_ALERTAS: ${{ vars.EMAIL_DOS_ALERTAS }}
+      AZURE_ADMIN_DO_BANCO_NOME: ${{ vars.AZURE_ADMIN_DO_BANCO_NOME }}
+      INICIO_DO_ORCAMENTO: ${{ vars.INICIO_DO_ORCAMENTO }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Aplicar Bicep
+        id: bicep
+        env:
+          # Client ID da identidade do GitHub, que vira a administradora do banco (só neste passo, para
+          # não interferir na credencial padrão do sqlcmd).
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+        run: |
+          saida=$(az deployment group create \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --name "jobtracker-${{ github.run_number }}" \
+            --parameters infra/main.bicepparam \
+            --query properties.outputs --output json)
+          echo "servidor=$(jq -r .nomeDoServidorDoBanco.value <<<"$saida")" >> "$GITHUB_OUTPUT"
+          echo "fqdn=$(jq -r .servidorDoBanco.value <<<"$saida")" >> "$GITHUB_OUTPUT"
+          echo "banco=$(jq -r .nomeDoBanco.value <<<"$saida")" >> "$GITHUB_OUTPUT"
+          echo "url=$(jq -r .url.value <<<"$saida")" >> "$GITHUB_OUTPUT"
+          echo "identidade=$(jq -r .identidadeDoBancoNome.value <<<"$saida")" >> "$GITHUB_OUTPUT"
+          echo "identidade_client_id=$(jq -r .identidadeDoBancoClientId.value <<<"$saida")" >> "$GITHUB_OUTPUT"
+
+      - name: Instalar sqlcmd
+        run: |
+          curl -fsSL https://github.com/microsoft/go-sqlcmd/releases/download/v1.11.0/sqlcmd-linux-amd64.tar.bz2 \
+            | tar -xj -C "$RUNNER_TEMP" sqlcmd
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Liberar o IP do runner no banco (temporário)
+        run: |
+          ip=$(curl -fsS https://api.ipify.org)
+          az sql server firewall-rule create --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --server "${{ steps.bicep.outputs.servidor }}" --name "github-${{ github.run_id }}" \
+            --start-ip-address "$ip" --end-ip-address "$ip" --output none
+
+      # O Bicep pode levar mais que a validade do token do GitHub: novo login antes de falar com o banco.
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Usuário do banco para a identidade do app, criado pelo SID (o client ID), com leitura e
+      # escrita (idempotente). O tempo de conexão cobre a retomada do banco pausado.
+      - name: Dar acesso ao banco para o app
+        env:
+          IDENTIDADE: ${{ steps.bicep.outputs.identidade }}
+          IDENTIDADE_CLIENT_ID: ${{ steps.bicep.outputs.identidade_client_id }}
+        run: |
+          sqlcmd -S "${{ steps.bicep.outputs.fqdn }}" -d "${{ steps.bicep.outputs.banco }}" \
+            --authentication-method ActiveDirectoryDefault -l 120 -b -Q "
+            DECLARE @sid varbinary(16) = CAST(CAST(N'${IDENTIDADE_CLIENT_ID}' AS uniqueidentifier) AS varbinary(16));
+            IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'${IDENTIDADE}')
+                EXEC(N'CREATE USER [${IDENTIDADE}] WITH SID = ' + CONVERT(nvarchar(34), @sid, 1) + N', TYPE = E');
+            ALTER ROLE db_datareader ADD MEMBER [${IDENTIDADE}];
+            ALTER ROLE db_datawriter ADD MEMBER [${IDENTIDADE}];"
+
+      - name: Remover a liberação do IP do runner
+        if: always() && steps.bicep.outputs.servidor != ''
+        run: |
+          az sql server firewall-rule delete --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --server "${{ steps.bicep.outputs.servidor }}" --name "github-${{ github.run_id }}" --output none || true
+
+      - name: Resumo
+        run: echo "Infraestrutura aplicada. App em ${{ steps.bicep.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"

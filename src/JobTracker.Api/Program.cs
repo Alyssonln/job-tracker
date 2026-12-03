@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Logging.AddPoliticaDeLogs();
+
 builder.Services.AddControllers(options =>
 {
     // Seguro por padrão: todo endpoint exige sessão, exceto os marcados com [AllowAnonymous].
@@ -21,6 +23,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddSessaoPorCookie();
 builder.Services.AddLimiteDeRequisicoes(builder.Configuration);
+builder.Services.AddTelemetria(builder.Configuration);
 
 // No Azure App Service a Api só é alcançada pelo proxy da plataforma, que informa o IP e o
 // esquema de origem; sem isso, o limite por IP valeria para todos de uma vez.
